@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Turnos de basura</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%23F6C61B'/><path d='M21 24h22l-2 22a3 3 0 0 1-3 3H26a3 3 0 0 1-3-3z' fill='%2314202B'/><path d='M18 20h28M27 20v-3h10v3' stroke='%2314202B' stroke-width='4' stroke-linecap='round' fill='none'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="top">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M8 9h8l-.8 9a1.5 1.5 0 0 1-1.5 1.4h-3.4A1.5 1.5 0 0 1 8.8 18z" fill="currentColor"/><path d="M6.5 7h11M10 7V5.5h4V7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </span>
+        <span class="brand-name">Basura</span>
+      </div>
+      <span id="mode" class="mode" hidden></span>
+    </header>
+
+    <div class="layout">
+      <section id="turn" class="ticket" aria-live="polite" aria-label="Turno actual"></section>
+
+      <section class="panel cal" aria-label="Calendario">
+        <div class="cal-head">
+          <h2 id="month-title"></h2>
+          <button id="go-today" type="button" class="btn quiet">Hoy</button>
+          <button id="prev" type="button" class="icon-btn" aria-label="Mes anterior">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5L5.5 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button id="next" type="button" class="icon-btn" aria-label="Mes siguiente">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+        <div class="weekdays" aria-hidden="true">
+          <span>L</span><span class="s">M</span><span>X</span><span class="s">J</span><span>V</span><span class="s">S</span><span>D</span>
+        </div>
+        <div id="grid" class="days"></div>
+        <ul class="legend" aria-label="Leyenda">
+          <li><i class="sw done"></i>Sacada</li>
+          <li><i class="sw missed"></i>No se sacó</li>
+          <li><i class="sw planned"></i>Próximo turno</li>
+        </ul>
+        <p class="hint">Toca un día de basura (martes, jueves o sábado) para marcarlo o desmarcarlo.</p>
+      </section>
+
+      <section class="panel people" aria-label="Personas">
+        <h2>Personas</h2>
+        <ul id="people"></ul>
+        <form id="add-person" autocomplete="off">
+          <input id="new-name" type="text" maxlength="30" placeholder="Nombre" aria-label="Nombre de la nueva persona">
+          <button type="submit" class="btn primary">Agregar</button>
+        </form>
+      </section>
+
+      <details class="panel settings">
+        <summary>Ajustes</summary>
+        <div class="settings-body">
+          <label class="field">
+            <span>Inicio del conteo</span>
+            <input id="start-date" type="date">
+          </label>
+          <p class="hint">Los turnos se calculan desde esta fecha. Cada persona saca la basura 3 veces seguidas y luego sigue la siguiente.</p>
+          <h3>Eliminar personas</h3>
+          <ul id="manage" class="manage"></ul>
+        </div>
+      </details>
+    </div>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
