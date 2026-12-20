@@ -52,11 +52,13 @@ function render() {
     startDate,
     today: todayKey,
     until: fmt(gridEnd > horizon ? gridEnd : horizon),
+    firstPersonId: data.config.firstPersonId,
   });
 
   renderTurn(people, current, slots, todayKey);
   renderPeople(people);
   renderManage(people);
+  renderFirst(people, data.config.firstPersonId);
   renderCalendar(people, slots, gridStart, gridEnd, todayKey);
 
   $("start-date").value = startDate;
@@ -150,6 +152,26 @@ function renderPeople(people) {
       li.style.setProperty("--c", colorOf(people, p.id));
       li.textContent = p.name;
       return li;
+    }),
+  );
+}
+
+// Selector de quién abre el primer bloque (botones tipo radio).
+function renderFirst(people, firstId) {
+  const active = people.some((p) => p.id === firstId) ? firstId : people[0]?.id;
+  $("first-person").replaceChildren(
+    ...people.map((p) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "pick";
+      b.setAttribute("role", "radio");
+      b.setAttribute("aria-checked", String(p.id === active));
+      b.style.setProperty("--c", colorOf(people, p.id));
+      b.textContent = p.name;
+      b.addEventListener("click", () => {
+        if (p.id !== active) store.setFirstPerson(p.id).catch((err) => console.error("No se pudo guardar quién empieza", err));
+      });
+      return b;
     }),
   );
 }

@@ -9,6 +9,7 @@
 //   store.removePerson(id)
 //   store.setCheck(date, personId) personId = null -> desmarcar
 //   store.setStartDate(date)
+//   store.setFirstPerson(id)       quién saca la basura primero desde la fecha de inicio
 
 import { firebaseConfig } from "./firebase-config.js";
 import { fmt, nextSlotOnOrAfter } from "./turns.js";
@@ -87,6 +88,10 @@ function createLocalStore() {
       state.config = { ...state.config, startDate: date };
       commit();
     },
+    async setFirstPerson(id) {
+      state.config = { ...state.config, firstPersonId: id };
+      commit();
+    },
   };
 }
 
@@ -160,11 +165,16 @@ async function createFirebaseStore() {
     async setStartDate(date) {
       await setDoc(doc(db, "config", "main"), { startDate: date }, { merge: true });
     },
+    async setFirstPerson(id) {
+      await setDoc(doc(db, "config", "main"), { firstPersonId: id }, { merge: true });
+    },
   };
 }
 
 export async function createStore() {
-  if (firebaseConfig.apiKey && firebaseConfig.projectId) {
+  // `?local` fuerza el modo local: sirve para probar sin tocar los datos reales de Firestore.
+  const forceLocal = new URLSearchParams(location.search).has("local");
+  if (!forceLocal && firebaseConfig.apiKey && firebaseConfig.projectId) {
     try {
       return await createFirebaseStore();
     } catch (err) {

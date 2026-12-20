@@ -26,8 +26,10 @@ service cloud.firestore {
 
     match /config/main {
       allow read: if true;
-      allow create, update: if request.resource.data.keys().hasOnly(['startDate'])
-        && request.resource.data.startDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+      allow create, update: if request.resource.data.keys().hasOnly(['startDate', 'firstPersonId'])
+        && request.resource.data.get('startDate', '2000-01-01').matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && request.resource.data.get('firstPersonId', '') is string
+        && request.resource.data.get('firstPersonId', '').size() <= 40;
       allow delete: if false;
     }
   }

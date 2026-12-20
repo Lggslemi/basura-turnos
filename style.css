@@ -421,6 +421,24 @@ input::placeholder { color: var(--muted); }
 .settings-body { padding: 0 18px 18px; display: grid; gap: 4px; }
 .field { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 600; }
 .settings h3 { margin-top: 18px; font-size: .95rem; font-weight: 700; }
+.field.stack { display: grid; gap: 8px; justify-content: stretch; margin-top: 16px; }
+.picks { display: flex; flex-wrap: wrap; gap: 8px; }
+.pick {
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: 44px;
+  padding: 0 16px 0 12px;
+  border-radius: 99px;
+  border: 1.5px solid var(--line);
+  background: var(--bg);
+  font-weight: 600;
+}
+.pick::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--c); }
+.pick:hover { border-color: var(--ink); }
+.pick[aria-checked="true"] {
+  border-color: var(--c);
+  background: color-mix(in srgb, var(--c) 16%, var(--surface));
+}
+.pick[aria-checked="true"]::after { content: "✓"; font-weight: 800; }
 
 .manage { display: grid; gap: 4px; margin-top: 6px; }
 .manage li {

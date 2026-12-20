@@ -66,6 +66,11 @@
             <input id="start-date" type="date">
           </label>
           <p class="hint">Los turnos se calculan desde esta fecha. Cada persona saca la basura 3 veces seguidas y luego sigue la siguiente.</p>
+          <div class="field stack">
+            <span id="first-label">Quién empieza</span>
+            <div id="first-person" class="picks" role="radiogroup" aria-labelledby="first-label"></div>
+          </div>
+          <p class="hint">Es quien saca la basura primero a partir de la fecha de inicio. Los turnos ya marcados conservan a quien los hizo.</p>
           <h3>Eliminar personas</h3>
           <ul id="manage" class="manage"></ul>
         </div>

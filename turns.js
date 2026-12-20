@@ -41,19 +41,21 @@ export function nextSlotOnOrAfter(d) {
  * @param {string} o.startDate  primer día a considerar
  * @param {string} o.today      "YYYY-MM-DD"
  * @param {string} o.until      último día a simular "YYYY-MM-DD"
+ * @param {string} [o.firstPersonId]  quién saca la basura primero desde startDate
  * @returns {{slots: Record<string,object>, current: {personId:string|null, doneInBlock:number}}}
  *
  * status de cada slot: done | missed | today | planned
  * Los slots de hoy y futuros se proyectan asumiendo que se cumplirán, así el
  * calendario muestra de quién serían los siguientes turnos.
  */
-export function computeSchedule({ people, checks, startDate, today, until }) {
+export function computeSchedule({ people, checks, startDate, today, until, firstPersonId }) {
   const list = [...people].sort((a, b) => a.order - b.order);
   const slots = {};
   const current = { personId: list[0]?.id ?? null, doneInBlock: 0 };
   if (list.length === 0) return { slots, current };
 
-  let idx = 0;
+  // Quién abre el primer bloque. Si no se eligió (o la persona ya no existe), la primera de la lista.
+  let idx = Math.max(0, list.findIndex((p) => p.id === firstPersonId));
   let count = 0;
   let currentCaptured = false;
   const end = parse(until);

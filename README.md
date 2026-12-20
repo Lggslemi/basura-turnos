@@ -18,7 +18,8 @@ python3 -m http.server 8765
 ```
 
 Abrir http://localhost:8765. Mientras `firebase-config.js` esté vacío, los datos se guardan
-solo en el navegador (localStorage). Pruebas de la lógica: `node test-turns.mjs`.
+solo en el navegador (localStorage). Con Firebase configurado, `http://localhost:8765/?local`
+fuerza el modo local para probar sin tocar los datos reales. Pruebas de la lógica: `node test-turns.mjs`.
 
 ## Conectar Firebase (gratis, plan Spark)
 

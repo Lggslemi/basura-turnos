@@ -70,4 +70,28 @@ const base = { people, startDate: "2026-12-01", until: "2027-01-31" };
   assert.equal(r.current.personId, null);
 }
 
+// 6) Elegir quién empieza: Luiggi abre el primer bloque y luego sigue Andrés.
+{
+  const r = computeSchedule({ ...base, firstPersonId: "luiggi", checks: {}, today: "2026-12-01" });
+  assert.equal(r.slots["2026-12-01"].personId, "luiggi");
+  assert.equal(r.slots["2026-12-05"].personId, "luiggi");
+  assert.equal(r.slots["2026-12-08"].personId, "andres");
+  assert.equal(r.current.personId, "luiggi");
+  // Un id que no existe cae en la primera persona de la lista.
+  const x = computeSchedule({ ...base, firstPersonId: "nadie", checks: {}, today: "2026-12-01" });
+  assert.equal(x.slots["2026-12-01"].personId, "andres");
+}
+
+// 7) Lo no marcado se da por no sacado: hoy sigue pendiente, desde mañana cuenta como "no se sacó".
+{
+  const hoy = computeSchedule({ ...base, checks: {}, today: "2026-12-03" });
+  assert.equal(hoy.slots["2026-12-01"].status, "missed");
+  assert.equal(hoy.slots["2026-12-03"].status, "today");
+  const manana = computeSchedule({ ...base, checks: {}, today: "2026-12-04" });
+  assert.equal(manana.slots["2026-12-03"].status, "missed");
+  // Y no avanza el turno: Andrés sigue debiendo sus 3.
+  assert.equal(manana.current.personId, "andres");
+  assert.equal(manana.current.doneInBlock, 0);
+}
+
 console.log("turns.js: todas las pruebas OK");
