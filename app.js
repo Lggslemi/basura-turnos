@@ -1,3 +1,4 @@
+import { checkPassword } from "./lock.js";
 import { createStore } from "./store.js";
 import { BLOCK, addDays, computeSchedule, fmt, isSlot } from "./turns.js";
 
@@ -110,24 +111,56 @@ function renderTurn(people, current, slots, todayKey) {
   el.querySelector(".name").textContent = p.name;
   el.querySelector(".when").textContent = when;
 
-  // Acción rápida para el día de hoy, sin tener que buscarlo en el calendario.
+  // Acceso rápido para el día de hoy. Siempre pasa por el diálogo de confirmación.
   const today = slots[todayKey];
   const action = el.querySelector(".action");
   if (today?.status === "today") {
-    action.append(
-      button("Marcar como sacada", "btn", () => {
-        popNext = true;
-        setTimeout(() => (popNext = false), 1500);
-        return store.setCheck(todayKey, today.personId);
-      }),
-    );
+    action.append(button("Registrar si la sacó", "btn", () => openConfirm(today)));
   } else if (today?.status === "done") {
     const note = document.createElement("p");
     note.className = "done-note";
     note.innerHTML = `${ICON.check}<span>Hoy ya se sacó la basura</span>`;
-    action.append(note, button("Deshacer", "btn quiet", () => store.setCheck(todayKey, null)));
+    action.append(note, button("Cambiar", "btn quiet", () => openConfirm(today)));
   }
 }
+
+// ------------------------------------------------- confirmar sacada / no sacada
+// Tocar un día solo abre este diálogo; nada se guarda hasta pulsar "Sí" o "No".
+const dlg = $("confirm");
+
+function openConfirm(slot) {
+  const people = data.people;
+  const person = people.find((p) => p.id === slot.personId);
+  dlg.style.setProperty("--c", colorOf([...people].sort((a, b) => a.order - b.order), slot.personId));
+  $("confirm-title").textContent = longDate(parseKey(slot.date));
+  $("confirm-who").textContent = person?.name ?? "";
+  $("confirm-state").textContent =
+    {
+      done: "Ahora está registrada como sacada.",
+      missed: "Ahora figura como no sacada.",
+      today: "Todavía no está registrada.",
+    }[slot.status] ?? "";
+
+  $("confirm-yes").onclick = () => {
+    dlg.close();
+    if (slot.status !== "done") {
+      popNext = true;
+      setTimeout(() => (popNext = false), 1500);
+    }
+    store.setCheck(slot.date, slot.personId).catch((err) => console.error("No se pudo guardar", err));
+  };
+  $("confirm-no").onclick = () => {
+    dlg.close();
+    store.setCheck(slot.date, null).catch((err) => console.error("No se pudo guardar", err));
+  };
+  dlg.showModal();
+}
+
+$("confirm-cancel").addEventListener("click", () => dlg.close());
+// Tocar fuera de la tarjeta también cancela.
+dlg.addEventListener("click", (e) => {
+  if (e.target === dlg) dlg.close();
+});
 
 function button(text, cls, onClick) {
   const b = document.createElement("button");
@@ -252,16 +285,9 @@ function renderCalendar(people, slots, gridStart, gridEnd, todayKey) {
     btn.setAttribute("aria-label", `${longDate(d)}: ${person?.name}, ${label}`);
 
     if (key > todayKey) {
-      btn.disabled = true; // no se puede marcar el futuro
+      btn.disabled = true; // no se puede registrar el futuro
     } else {
-      btn.addEventListener("click", () => {
-        btn.disabled = true;
-        if (slot.status !== "done") {
-          popNext = true;
-          setTimeout(() => (popNext = false), 1500);
-        }
-        store.setCheck(key, slot.status === "done" ? null : slot.personId).finally(() => (btn.disabled = false));
-      });
+      btn.addEventListener("click", () => openConfirm(slot));
     }
     cells.push(btn);
   }
@@ -293,6 +319,44 @@ $("add-person").addEventListener("submit", async (e) => {
 $("start-date").addEventListener("change", (e) => {
   if (e.target.value) store.setStartDate(e.target.value);
 });
+
+// ------------------------------------------------------------ bloqueo de Ajustes
+// Los ajustes piden clave cada vez que se abren; al cerrarlos se vuelven a bloquear.
+let unlocked = false;
+
+function applyLock() {
+  $("unlock").hidden = unlocked;
+  $("settings-content").hidden = !unlocked;
+  $("unlock-error").hidden = true;
+  $("pass").value = "";
+}
+
+$("unlock").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const ok = await checkPassword($("pass").value);
+  if (ok) {
+    unlocked = true;
+    applyLock();
+  } else {
+    $("pass").value = "";
+    $("unlock-error").hidden = false;
+    $("pass").focus();
+  }
+});
+$("relock").addEventListener("click", () => {
+  unlocked = false;
+  $("settings").open = false;
+  applyLock();
+});
+$("settings").addEventListener("toggle", () => {
+  if (!$("settings").open && unlocked) {
+    unlocked = false;
+    applyLock();
+  } else if ($("settings").open && !unlocked) {
+    $("pass").focus();
+  }
+});
+applyLock();
 
 store.subscribe((state) => {
   data = state;

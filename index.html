@@ -46,37 +46,67 @@
           <li><i class="sw missed"></i>No se sacó</li>
           <li><i class="sw planned"></i>Próximo turno</li>
         </ul>
-        <p class="hint">Toca un día de basura (martes, jueves o sábado) para marcarlo o desmarcarlo.</p>
+        <p class="hint">Toca un día de basura (martes, jueves o sábado) para registrar si se sacó o no.</p>
       </section>
 
       <section class="panel people" aria-label="Personas">
         <h2>Personas</h2>
         <ul id="people"></ul>
-        <form id="add-person" autocomplete="off">
-          <input id="new-name" type="text" maxlength="30" placeholder="Nombre" aria-label="Nombre de la nueva persona">
-          <button type="submit" class="btn primary">Agregar</button>
-        </form>
       </section>
 
-      <details class="panel settings">
-        <summary>Ajustes</summary>
+      <details id="settings" class="panel settings">
+        <summary>Ajustes <span class="lock-tag">Con clave</span></summary>
         <div class="settings-body">
-          <label class="field">
-            <span>Inicio del conteo</span>
-            <input id="start-date" type="date">
-          </label>
-          <p class="hint">Los turnos se calculan desde esta fecha. Cada persona saca la basura 3 veces seguidas y luego sigue la siguiente.</p>
-          <div class="field stack">
-            <span id="first-label">Quién empieza</span>
+          <form id="unlock" class="unlock" autocomplete="off">
+            <label class="field stack">
+              <span>Clave de ajustes</span>
+              <input id="pass" type="password" autocomplete="off" aria-describedby="unlock-error">
+            </label>
+            <p id="unlock-error" class="error" role="alert" hidden>Clave incorrecta. Inténtalo de nuevo.</p>
+            <button type="submit" class="btn primary">Desbloquear</button>
+          </form>
+
+          <div id="settings-content" class="settings-content" hidden>
+            <h3>Agregar persona</h3>
+            <form id="add-person" autocomplete="off">
+              <input id="new-name" type="text" maxlength="30" placeholder="Nombre" aria-label="Nombre de la nueva persona">
+              <button type="submit" class="btn primary">Agregar</button>
+            </form>
+
+            <h3>Inicio del conteo</h3>
+            <label class="field">
+              <span>Fecha</span>
+              <input id="start-date" type="date">
+            </label>
+            <p class="hint">Los turnos se calculan desde esta fecha. Cada persona saca la basura 3 veces seguidas y luego sigue la siguiente.</p>
+
+            <h3 id="first-label">Quién empieza</h3>
             <div id="first-person" class="picks" role="radiogroup" aria-labelledby="first-label"></div>
+            <p class="hint">Es quien saca la basura primero a partir de la fecha de inicio. Los turnos ya marcados conservan a quien los hizo.</p>
+
+            <h3>Eliminar personas</h3>
+            <ul id="manage" class="manage"></ul>
+
+            <button id="relock" type="button" class="btn relock">Bloquear ajustes</button>
           </div>
-          <p class="hint">Es quien saca la basura primero a partir de la fecha de inicio. Los turnos ya marcados conservan a quien los hizo.</p>
-          <h3>Eliminar personas</h3>
-          <ul id="manage" class="manage"></ul>
         </div>
       </details>
     </div>
   </main>
+
+  <dialog id="confirm" class="sheet" aria-labelledby="confirm-title">
+    <div class="sheet-body">
+      <h2 id="confirm-title"></h2>
+      <p id="confirm-who" class="sheet-who"></p>
+      <p class="sheet-q">¿Sacó la basura?</p>
+      <p id="confirm-state" class="hint"></p>
+      <div class="sheet-actions">
+        <button type="button" id="confirm-yes" class="btn yes">Sí, la sacó</button>
+        <button type="button" id="confirm-no" class="btn no">No la sacó</button>
+        <button type="button" id="confirm-cancel" class="btn quiet" autofocus>Cancelar</button>
+      </div>
+    </div>
+  </dialog>
   <script type="module" src="app.js"></script>
 </body>
 </html>

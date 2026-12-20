@@ -33,7 +33,18 @@ fuerza el modo local para probar sin tocar los datos reales. Pruebas de la lógi
 
 Subir el repo y activar Settings → Pages → Deploy from branch → `main` / `(root)`.
 
+## Ajustes con clave y confirmación
+
+- Agregar/eliminar personas, fecha de inicio y quién empieza están en **Ajustes**, que pide clave
+  cada vez que se abre. Solo se guarda el hash (ver `lock.js`, que explica cómo cambiarla).
+- Tocar un día de basura abre un diálogo con **Sí, la sacó / No la sacó / Cancelar**; no se guarda
+  nada hasta elegir. Lo que nunca se marca cuenta como "no sacada".
+- Pruebas: `node test-turns.mjs` y `node test-lock.mjs`.
+
 ## Seguridad
+
+La clave de Ajustes es solo un freno contra toques accidentales: corre en el navegador y el repo
+es público, así que no es seguridad real.
 
 Sin login, quien tenga la URL puede marcar o desmarcar turnos. Las reglas de Firestore
 solo permiten datos con la forma esperada, pero no identifican quién escribe (cualquiera
